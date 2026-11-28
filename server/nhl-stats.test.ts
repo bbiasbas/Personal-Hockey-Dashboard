@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gamesPlayed } from './logic.ts';
-import { column, fetchReport, matchPlayer, nhlPoints, nhlWeights, normName, parseGames, pointsGap, searchIdentities, seasonId, toWindow, windowFpg, windowGames, type Identity } from './nhl-stats.ts';
+import { column, fetchReport, matchPlayer, nhlPoints, nhlWeights, normName, parseGames, pointsGap, searchIdentities, seasonId, seasonLabel, toWindow, venueFpg, windowFpg, windowGames, type Identity } from './nhl-stats.ts';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/nhl/${name}.json`, import.meta.url), 'utf8'));
 const DAY = '2026-11-27';
@@ -160,6 +160,23 @@ test('window FP/G scores NHL games with the league weights; no games is null', (
   const { weights } = nhlWeights(STAT_NAMES, WEIGHTS);
   assert.equal(windowFpg([{ stats: { ...zero, goals: 1 } }, { stats: { ...zero, assists: 2 } }], weights), 6);
   assert.equal(windowFpg([], weights), null);
+});
+
+test('venue FP/G uses this season at that venue, adding last season below 8 games', () => {
+  const zero = { goals: 0, assists: 0, ppPoints: 0, shPoints: 0, shots: 0, hits: 0, blockedShots: 0, wins: 0, goalsAgainst: 0, saves: 0, shutouts: 0 };
+  const { weights } = nhlWeights(STAT_NAMES, WEIGHTS);
+  const g = (season: number, home: boolean, goals: number) => ({ season, home, stats: { ...zero, goals } });
+  const today = '2026-11-28';
+  const homeNow = Array.from({ length: 8 }, () => g(20262027, true, 1));
+  const old = [g(20252026, true, 0), g(20252026, false, 2), g(20242025, false, 9)];
+  // 8 home games this season: last season's are ignored.
+  assert.deepEqual(venueFpg([...homeNow, ...old], true, today, weights), { fpg: 5, incl: null });
+  // 1 away game this season: last season's away games are added (not 2024-25's), and labelled.
+  assert.deepEqual(venueFpg([g(20262027, false, 0), ...old], false, today, weights), { fpg: 5, incl: '25-26' });
+  // Only last season's games: still labelled.
+  assert.deepEqual(venueFpg(old, true, today, weights), { fpg: 0, incl: '25-26' });
+  assert.equal(venueFpg(homeNow, false, today, weights), null);
+  assert.equal(seasonLabel(20262027), '26-27');
 });
 
 test('unknown window query values fall back to L30', () => {

@@ -52,7 +52,7 @@ review frames in the "Phase 3–4 review: NHL windows" section.
 2. ✅ **Backend:** schema, fetch code, backfill command, matching, stat mapping, roster cross-check, NHL games
    played in `fpg()`. No UI changes.
 3. ✅ **Window selector** across the three views, plus the stale-NHL-data badge.
-4. **Home/away display** on Lineup.
+4. ✅ **Home/away display** on Lineup.
 5. **Roadmap** in spec and README (below).
 
 ## Phase 1 result (2026-11-28): go

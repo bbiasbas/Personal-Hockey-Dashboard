@@ -130,6 +130,20 @@ export function windowGames(w: Exclude<StatWindow, 'l30'>, today: string) {
 export const windowFpg = (games: { stats: Record<NhlStat, number> }[], weights: Record<string, number>) =>
   games.length ? nhlPoints(games, weights) / games.length : null;
 
+// Season id as a short label: 20252026 -> "25-26".
+export const seasonLabel = (id: number) => `${String(id).slice(2, 4)}-${String(id).slice(6)}`;
+
+// Tonight's venue FP/G (Lineup, display only; independent of the window selector): this season's games at
+// that venue, plus all of last season's there when this season has fewer than VENUE_MIN. null without games.
+export const VENUE_MIN = 8;
+export function venueFpg(games: { season: number; home: boolean; stats: Record<NhlStat, number> }[], home: boolean, today: string, weights: Record<string, number>) {
+  const season = seasonId(today);
+  const now = games.filter((g) => g.home === home && g.season === season);
+  const used = now.length >= VENUE_MIN ? now : [...now, ...games.filter((g) => g.home === home && g.season === season - 10001)];
+  const fpg = windowFpg(used, weights);
+  return fpg === null ? null : { fpg, incl: used.length > now.length ? seasonLabel(season - 10001) : null };
+}
+
 // Prefix of the refresh warning when the NHL stats fetch failed; the header shows NHL data as stale.
 export const NHL_FAILED = 'NHL stats not updated';
 

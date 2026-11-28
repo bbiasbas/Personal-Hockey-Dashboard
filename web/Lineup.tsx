@@ -41,7 +41,7 @@ export function Lineup({ reloadKey, window }: { reloadKey: number; window: StatW
       </div>
       <table className="table">
         <thead>
-          <tr><th className="slot">Slot</th><th>Player</th><th>Tonight</th><th className="num">{fpgLabel(window)}</th><th className="num">Season FP/G</th><th className="num">Flag</th></tr>
+          <tr><th className="slot">Slot</th><th>Player</th><th>Tonight · Venue FP/G</th><th className="num">{fpgLabel(window)}</th><th className="num">Season FP/G</th><th className="num">Flag</th></tr>
         </thead>
         {sections.filter(([, rows]) => rows.length).map(([label, rows]) => (
           <tbody key={label}>
@@ -50,7 +50,14 @@ export function Lineup({ reloadKey, window }: { reloadKey: number; window: StatW
               <tr key={p.key}>
                 <td className="slot">{p.slot}</td>
                 <td><div className="name">{p.name} <StatusBadge status={p.status} /></div><div className="meta">{playerMeta(p.positions, p.team)}</div></td>
-                <td className={p.tonight ? 'secondary' : 'muted'}>{p.tonight ? `${p.tonight.home ? 'vs' : '@'} ${p.tonight.opponent} ${fmtTime(p.tonight.startUtc)}` : '—'}</td>
+                <td className={p.tonight ? 'secondary' : 'muted'}>
+                  {p.tonight ? `${p.tonight.home ? 'vs' : '@'} ${p.tonight.opponent} ${fmtTime(p.tonight.startUtc)}` : '—'}
+                  {p.tonight?.venue && (
+                    <div className={`caption${p.tonight.venue.incl ? ' secondary' : ''}`}>
+                      {p.tonight.home ? 'Home' : 'Away'} · {num(p.tonight.venue.fpg)}{p.tonight.venue.incl && ` · incl. ${p.tonight.venue.incl}`} FP/G
+                    </div>
+                  )}
+                </td>
                 <td className="num strong">{num(p.fpg)}</td>
                 <td className="num">{num(p.season)}</td>
                 <td className="num">{p.flag && <Badge tone={p.flag === 'PLAYS' ? 'positive' : 'negative'}>{p.flag}</Badge>}</td>

@@ -57,6 +57,8 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
   and the Matchup projection. L30 is Yahoo's; the others score stored NHL games with the league's weights
   (`nhl_weights`, saved on each refresh) and show "—" for unmatched players. If the last refresh couldn't
   fetch NHL stats, an amber badge in the header shows the date of the latest NHL data.
+- Lineup shows each player's FP/G at tonight's venue (home or away) under the game, whatever the window:
+  this season's games there, plus last season's (labelled "incl. 25-26") when this season has fewer than 8.
 - `API_PORT` / `WEB_PORT` (defaults 3001 / 5173) let a second checkout's `npm run dev` run alongside.
 - `server/source.ts` is the one seam to the fantasy platform; `server/yahoo/` implements it.
   When the league moves to Saucy Sports, add a second implementation.
