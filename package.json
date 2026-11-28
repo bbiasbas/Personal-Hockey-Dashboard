@@ -10,7 +10,8 @@
     "yahoo:auth": "node --env-file=.env server/yahoo/login.ts",
     "test": "node --test \"server/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "nhl:probe": "node server/nhl-probe.ts"
+    "nhl:probe": "node server/nhl-probe.ts",
+    "nhl:backfill": "node --env-file=.env server/nhl-backfill.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

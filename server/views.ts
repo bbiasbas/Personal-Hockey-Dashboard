@@ -1,5 +1,6 @@
 import { ensureDb, pool } from './db.ts';
-import { addDays, BENCH_SLOTS, daysBetween, easternDate, gamesLeft, hotCold, lineupFlag, perGame, projectedFinish, SLOT_ORDER, teamGames, type Game } from './logic.ts';
+import { seasonId } from './nhl-stats.ts';
+import { addDays, BENCH_SLOTS, daysBetween, easternDate, gamesLeft, gamesPlayed, hotCold, lineupFlag, perGame, projectedFinish, seasonStart, SLOT_ORDER, teamGames, type Game } from './logic.ts';
 
 type PlayerRow = { key: string; name: string; positions: string[]; nhl_team: string; status: string | null };
 type Line = { points: number; games: number | null };
@@ -17,14 +18,23 @@ async function base() {
     stats.set(r.player_key, { ...stats.get(r.player_key), [r.period]: { points: r.points, games: r.games } });
   }
   const today = easternDate();
+  const windowStart = { season: seasonStart(today), lastmonth: addDays(today, -30), lastweek: addDays(today, -7) };
 
-  // Fantasy points per game in a window; falls back to the team's NHL games when Yahoo had no GP.
-  // shortcut: the fallback counts team games, so it overstates GP for scratched/injured players and backup goalies
+  // Real NHL games played per matched player and window, through yesterday.
+  const nhlGp = new Map<string, Record<string, number>>();
+  const gpRows = await pool.query(
+    `select m.yahoo_key, count(g.game_id)::int as season, (count(g.game_id) filter (where g.game_date >= $2))::int as lastmonth, (count(g.game_id) filter (where g.game_date >= $3))::int as lastweek
+     from player_map m left join nhl_player_games g on g.player_id = m.nhl_id and g.season = $1 and g.game_date < $4 group by 1`,
+    [seasonId(today), windowStart.lastmonth, windowStart.lastweek, today], // by season id: 2026-27 started Sep 29
+  );
+  for (const r of gpRows.rows) nhlGp.set(r.yahoo_key, r);
+
+  // Fantasy points per game in a window: Yahoo's GP if sent, else NHL games for matched players, else team games.
+  // shortcut: unmatched players fall back to team games, overstating GP for scratched/injured players and backup goalies
   const fpg = (p: PlayerRow, period: 'season' | 'lastmonth' | 'lastweek') => {
     const line = stats.get(p.key)?.[period];
     if (!line) return 0;
-    const from = period === 'season' ? '0000-01-01' : addDays(today, period === 'lastmonth' ? -30 : -7);
-    return perGame(line.points, line.games ?? teamGames(games, p.nhl_team, from, addDays(today, -1)).length);
+    return perGame(line.points, gamesPlayed(line.games, nhlGp.get(p.key)?.[period], () => teamGames(games, p.nhl_team, windowStart[period], addDays(today, -1)).length));
   };
   const left = (p: PlayerRow) => gamesLeft(games, p.nhl_team, today, league.week_end);
   return { league, games, stats, today, fpg, left };

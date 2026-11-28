@@ -48,7 +48,7 @@ before Phase 3.
 ## Phases
 1. **Probe:** `npm run nhl:probe` on your PC saves sample responses from each endpoint as test fixtures and
    confirms field names and per-game rows. Go/no-go point for the stats-report approach.
-2. **Backend:** schema, fetch code, backfill command, matching, stat mapping, roster cross-check, NHL games
+2. ✅ **Backend:** schema, fetch code, backfill command, matching, stat mapping, roster cross-check, NHL games
    played in `fpg()`. No UI changes.
 3. **Window selector** across the three views.
 4. **Home/away display** on Lineup.

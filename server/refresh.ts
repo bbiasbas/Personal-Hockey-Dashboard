@@ -1,6 +1,7 @@
 import { ensureDb, pool } from './db.ts';
 import { addDays, daysBetween, easternDate, fantasyPoints, NHL_TEAMS, seasonStart } from './logic.ts';
 import { fetchSchedule } from './nhl.ts';
+import { refreshNhl } from './nhl-sync.ts';
 import type { FantasySource, Period, Player, RosterEntry, StatLine } from './source.ts';
 
 const FREE_AGENTS = 100;
@@ -54,6 +55,14 @@ export async function refresh(source: FantasySource) {
     }
     for (const team of new Set([...players.values()].map((p) => p.nhlTeam))) {
       if (team && !NHL_TEAMS.has(team)) warnings.push(`Unknown NHL team abbreviation from Yahoo: ${team}`);
+    }
+
+    // NHL per-game stats: a failure is a warning, Yahoo data still saves.
+    const myRoster = rosters.filter((r) => r.team === teamKey && r.day === rosterDay).flatMap((r) => r.entries.map((e) => ({ player: e.player, yahooPoints: lines[0][1].get(e.player.key)?.points ?? 0 })));
+    try {
+      warnings.push(...(await refreshNhl(lg, [...players.values()], myRoster)));
+    } catch (e) {
+      warnings.push(`NHL stats not updated: ${(e as Error).message}`);
     }
 
     // Schedule: from a week before the last stored game day (or season start) through week end.

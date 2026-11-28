@@ -27,6 +27,9 @@ Design: [Figma](https://www.figma.com/design/je5SD3ZTgiAwv4CjZUQJTb).
 6. Connect Yahoo: `npm run yahoo:auth`. Open the link it prints, click Agree, and paste the code back.
    (With an https redirect, paste the whole address you land on; the page itself won't load, that's fine.)
    The token is saved in `.yahoo-token.json` (git-ignored) and renews itself.
+7. Load NHL per-game stats for last season and this one: `npm run nhl:backfill`. It takes several minutes
+   (about 2,000 small requests). If it stops partway, run it again and it resumes. After that, Refresh only
+   fetches new games, and it warns until the backfill has finished once.
 
 ## Every day
 
@@ -42,12 +45,21 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
 - `server/` is an Express API (port 3001). Refresh pulls Yahoo (roster for each day of the matchup week,
   opponent's roster, 100 available players, season / last 30 days / last 7 days / this week's points)
   and the NHL schedule, and stores it in Postgres (`db/migrations/`).
+- NHL per-game stats (`server/nhl-stats.ts`, `server/nhl-sync.ts`) come from the NHL stats reports, 100 rows
+  per request, into `nhl_player_games`. Refresh fetches from two days before the latest stored game through
+  yesterday (to pick up stat corrections). If that fails, it's a warning and Yahoo data still saves.
+- Yahoo players are matched to NHL players by name (accents and punctuation removed), team and position
+  group (F/D/G); traded players by name + group; the NHL player search as a last resort. Matches live in
+  `player_map`. To fix a wrong or missing match, add a manual row, which Refresh never overwrites:
+  `insert into player_map values ('465.p.1234', 8478427, 'manual') on conflict (yahoo_key) do update set nhl_id = excluded.nhl_id, source = 'manual';`
+- FP/G uses real NHL games played for matched players; unmatched ones fall back to their team's games.
 - `server/source.ts` is the one seam to the fantasy platform; `server/yahoo/` implements it.
   When the league moves to Saucy Sports, add a second implementation.
 - `server/logic.ts` holds the math (FP/G, games left, waiver score, projection, flags); `npm test` covers it.
 - `web/` is the React app (Vite), styled with the Hot Sauce colors in `web/styles.css`.
 - Each refresh keeps its player points in `player_stats` (history), and records warnings, e.g. when our
-  points math disagrees with Yahoo's or a Yahoo team abbreviation doesn't match the NHL's.
+  points math disagrees with Yahoo's, a Yahoo team abbreviation doesn't match the NHL's, a player has no NHL
+  match, or a roster player's NHL-scored season points differ from Yahoo's by more than 1.0 FP and 2%.
 
 ## Commands
 
@@ -56,6 +68,7 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
 | `npm run dev` | API + web app with live reload |
 | `npm run db:up` | Start Postgres in Docker |
 | `npm run yahoo:auth` | One-time Yahoo sign-in |
+| `npm run nhl:backfill` | Load NHL per-game stats for last season and this one (resumes if interrupted) |
 | `npm run nhl:probe` | Check the NHL stats endpoints and save test fixtures ([plan](docs/nhl-plan.md), phase 1) |
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript check |
