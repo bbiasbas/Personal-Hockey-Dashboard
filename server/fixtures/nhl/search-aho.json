@@ -1,0 +1,22 @@
+[
+  {
+    "playerId": "8478427",
+    "name": "Sebastian Aho",
+    "positionCode": "C",
+    "teamId": "12",
+    "teamAbbrev": "CAR",
+    "lastTeamId": "12",
+    "lastTeamAbbrev": "CAR",
+    "lastSeasonId": "20262027",
+    "sweaterNumber": 20,
+    "active": true,
+    "height": "6'0\"",
+    "heightInInches": 72,
+    "heightInCentimeters": 183,
+    "weightInPounds": 189,
+    "weightInKilograms": 85,
+    "birthCity": "Rauma",
+    "birthStateProvince": null,
+    "birthCountry": "FIN"
+  }
+]

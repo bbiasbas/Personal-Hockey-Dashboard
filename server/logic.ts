@@ -14,7 +14,10 @@ export function fantasyPoints(stats: Record<string, number>, weights: Record<str
 
 export const perGame = (points: number, games: number) => (games > 0 ? points / games : 0);
 
-export const teamGames = (games: Game[], team: string, from: string, to: string) =>
+// Games behind a window's points: Yahoo's GP, else real NHL games (matched players), else the team's games.
+export const gamesPlayed = (yahoo: number | null, nhl: number | undefined, teamGameCount: () => number) => yahoo ?? nhl ?? teamGameCount();
+
+export const teamGames =(games: Game[], team: string, from: string, to: string) =>
   games.filter((g) => g.day >= from && g.day <= to && (g.home === team || g.away === team));
 
 export const gamesLeft = (games: Game[], team: string, today: string, weekEnd: string, now = new Date()) =>
