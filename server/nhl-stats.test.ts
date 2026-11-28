@@ -162,7 +162,7 @@ test('window FP/G scores NHL games with the league weights; no games is null', (
   assert.equal(windowFpg([], weights), null);
 });
 
-test('venue FP/G uses this season at that venue, adding last season below 8 games', () => {
+test('venue FP/G uses this season at that venue, topping up to 8 games from last season', () => {
   const zero = { goals: 0, assists: 0, ppPoints: 0, shPoints: 0, shots: 0, hits: 0, blockedShots: 0, wins: 0, goalsAgainst: 0, saves: 0, shutouts: 0 };
   const { weights } = nhlWeights(STAT_NAMES, WEIGHTS);
   const g = (season: number, home: boolean, goals: number) => ({ season, home, stats: { ...zero, goals } });
@@ -173,6 +173,10 @@ test('venue FP/G uses this season at that venue, adding last season below 8 game
   assert.deepEqual(venueFpg([...homeNow, ...old], true, today, weights), { fpg: 5, incl: null });
   // 1 away game this season: last season's away games are added (not 2024-25's), and labelled.
   assert.deepEqual(venueFpg([g(20262027, false, 0), ...old], false, today, weights), { fpg: 5, incl: '25-26' });
+  // 6 away games this season: topped up to 8 with last season's 2 latest (newest first), not the older 9-goal game.
+  const awayNow = Array.from({ length: 6 }, () => g(20262027, false, 0));
+  const awayOld = [g(20252026, false, 1), g(20252026, false, 1), g(20252026, false, 9)];
+  assert.deepEqual(venueFpg([...awayNow, ...awayOld], false, today, weights), { fpg: 1.25, incl: '25-26' });
   // Only last season's games: still labelled.
   assert.deepEqual(venueFpg(old, true, today, weights), { fpg: 0, incl: '25-26' });
   assert.equal(venueFpg(homeNow, false, today, weights), null);

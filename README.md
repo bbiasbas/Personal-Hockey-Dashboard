@@ -58,7 +58,7 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
   (`nhl_weights`, saved on each refresh) and show "—" for unmatched players. If the last refresh couldn't
   fetch NHL stats, an amber badge in the header shows the date of the latest NHL data.
 - Lineup shows each player's FP/G at tonight's venue (home or away) under the game, whatever the window:
-  this season's games there, plus last season's (labelled "incl. 25-26") when this season has fewer than 8.
+  this season's games there, topped up to 8 with last season's latest there (labelled "incl. 25-26").
 - `API_PORT` / `WEB_PORT` (defaults 3001 / 5173) let a second checkout's `npm run dev` run alongside.
 - `server/source.ts` is the one seam to the fantasy platform; `server/yahoo/` implements it.
   When the league moves to Saucy Sports, add a second implementation.

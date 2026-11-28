@@ -72,7 +72,7 @@ export async function lineupView(day: string | undefined, window: StatWindow) {
   const season = seasonId(b.today);
   const nhl = await pool.query(
     `select m.yahoo_key, g.home, g.season, ${STAT_COLS.map((c) => `g.${c}`)} from player_map m join nhl_player_games g on g.player_id = m.nhl_id
-     where m.yahoo_key = any($1) and g.season in ($2, $3) and g.game_date < $4`,
+     where m.yahoo_key = any($1) and g.season in ($2, $3) and g.game_date < $4 order by g.game_date desc`,
     [rows.map((p) => p.key), season, season - 10001, b.today],
   );
   const venueOf = (key: string, home: boolean) =>
