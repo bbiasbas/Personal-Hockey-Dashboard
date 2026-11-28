@@ -93,4 +93,10 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
 
 ## Later
 
-Trades, injuries/news (Yahoo already sends player status), and NHL per-game stats for custom windows and splits.
+Trades and injuries/news (Yahoo already sends player status). NHL per-game stats now drive the L14 / L10 /
+Last season windows and the Lineup venue line ([plan](docs/nhl-plan.md)); next on that data:
+
+- Date-range picker for custom windows.
+- Back-to-back vs rested splits.
+- Home/away-weighted games left, waiver score and projection (the venue split is display-only for now).
+- NHL as the main stats source for every window, if the NHL data proves reliable.
