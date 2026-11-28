@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { StatWindow } from '../server/nhl-stats.ts';
+import { sinceOf, type StatWindow, type WINDOWS } from '../server/nhl-stats.ts';
 
 export type Tone = 'positive' | 'negative' | 'warning' | 'neutral';
 
@@ -24,7 +24,11 @@ export const num = (n: number | null) => (n === null ? '—' : n.toFixed(2));
 
 // Header window selector options, and each window's FP/G column label.
 export const WINDOW_OPTIONS: [StatWindow, string][] = [['l30', 'L30'], ['l14', 'L14'], ['l10', 'L10 games'], ['last', 'Last season']];
-export const fpgLabel = (w: StatWindow) => `${{ l30: 'L30', l14: 'L14', l10: 'L10', last: 'Last season' }[w]} FP/G`;
+// "Since 11/25 FP/G" for a custom window (short enough for a numeric column).
+export const fpgLabel = (w: StatWindow) => {
+  const since = sinceOf(w);
+  return `${since ? `Since ${Number(since.slice(5, 7))}/${Number(since.slice(8))}` : { l30: 'L30', l14: 'L14', l10: 'L10', last: 'Last season' }[w as (typeof WINDOWS)[number]]} FP/G`;
+};
 export const fmtDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 export const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 export const playerMeta = (positions: string[], team: string) => `${positions.join(',')} · ${team}`;
