@@ -54,6 +54,19 @@ before Phase 3.
 4. **Home/away display** on Lineup.
 5. **Roadmap** in spec and README (below).
 
+## Phase 1 result (2026-11-28): go
+Probe run on the PC; responses are in `server/fixtures/nhl/`.
+- Per-game rows confirmed (`isAggregate=false&isGame=true`), for this season and last.
+- `skater/summary`: `playerId, gameId, gameDate, skaterFullName, teamAbbrev, positionCode (C/L/R/D),
+  homeRoad (H/R), opponentTeamAbbrev, goals, assists, ppPoints, shPoints, shots`.
+- `skater/realtime`: `playerId, gameId, hits, blockedShots`. Join to summary on `playerId + gameId`.
+- `goalie/summary`: `playerId, gameId, gameDate, goalieFullName, teamAbbrev, homeRoad, opponentTeamAbbrev,
+  wins, goalsAgainst, saves, shutouts, gamesStarted` (no `positionCode`; every row is a goalie).
+- **Max 100 rows per request**, even with `limit=-1`. Page with `start` until `total` is reached.
+  `start`/`limit` paging works; a stable `sort` is untested.
+- Two seasons is roughly 2,000 requests, so the backfill takes minutes; keep it a separate command.
+- Player search (`search.d3.nhle.com`) returns only active players, and only one "Aho": a fallback, not a tiebreaker.
+
 ## Tests
 `node --test` against the probe fixtures: parsing, matching (both Sebastian Ahos, both Elias Petterssons),
 stat mapping, the windows and the season fallback.
