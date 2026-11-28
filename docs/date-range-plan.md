@@ -22,7 +22,8 @@ FP/G from a date you pick through yesterday, next to the fixed windows.
 
 ## Rules
 - URL: `?window=since&from=YYYY-MM-DD`. The server validates the date: invalid or after yesterday falls
-  back to L30; before the first stored game it's clamped to that game's date (Oct 7, 2025 today).
+  back to L30. An earlier date than the first stored game needs no clamp: it scores the same games, and the
+  date field's min stops it in the UI.
 - The date field's min is the first stored game date, its max is yesterday.
 - Earliest data is the start of 2025-26; the backfill isn't extended.
 
@@ -34,7 +35,9 @@ FP/G from a date you pick through yesterday, next to the fixed windows.
 - UI in `web/App.tsx` (selector + popover) and `fpgLabel` in `web/ui.tsx`.
 
 ## Phases
-1. **Design:** Claude adds the Since… segment, its popover and the "Since Nov 25" state to the Figma file,
-   in the "Phase 3–4 review: NHL windows" section. Approved before Phase 2.
+1. ✅ **Design:** Claude adds the Since… segment, its popover and the "Since Nov 25" state to the Figma file,
+   in the "Phase 3–4 review: NHL windows" section. Approved before Phase 2. ✅ Approved 2026-11-28: frame
+   "Since… · custom window"; popover headed "FP/G since" with the date field, "Through yesterday. Earliest
+   Oct 7, 2025." and Cancel / Apply; `WindowSelector` now has the Since… segment.
 2. **Build:** logic + tests, server, UI. Checked in the browser on the `dev-alt` config.
 3. **Docs:** spec views, README "How it works", roadmap item ticked in nhl-plan.md, spec and README.
