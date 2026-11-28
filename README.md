@@ -56,6 +56,7 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
 | `npm run dev` | API + web app with live reload |
 | `npm run db:up` | Start Postgres in Docker |
 | `npm run yahoo:auth` | One-time Yahoo sign-in |
+| `npm run nhl:probe` | Check the NHL stats endpoints and save test fixtures ([plan](docs/nhl-plan.md), phase 1) |
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript check |
 
