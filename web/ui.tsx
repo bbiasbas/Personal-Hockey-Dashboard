@@ -29,6 +29,17 @@ export const fpgLabel = (w: StatWindow) => {
   const since = sinceOf(w);
   return `${since ? `Since ${Number(since.slice(5, 7))}/${Number(since.slice(8))}` : { l30: 'L30', l14: 'L14', l10: 'L10', last: 'Last season' }[w as (typeof WINDOWS)[number]]} FP/G`;
 };
+// Long form for captions: "FP/G since Nov 25".
+export const fpgPhrase = (w: StatWindow) => {
+  const since = sinceOf(w);
+  return since ? `FP/G since ${monthDay(since)}` : fpgLabel(w);
+};
+// API query for a window; a custom one goes as window=since&from=YYYY-MM-DD.
+export const windowQuery = (w: StatWindow) => {
+  const since = sinceOf(w);
+  return since ? `window=since&from=${since}` : `window=${w}`;
+};
+export const monthDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 export const fmtDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 export const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 export const playerMeta = (positions: string[], team: string) => `${positions.join(',')} · ${team}`;

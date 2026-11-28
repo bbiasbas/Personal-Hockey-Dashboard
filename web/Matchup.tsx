@@ -1,6 +1,6 @@
 import type { StatWindow } from '../server/nhl-stats.ts';
 import type { MatchupView } from '../server/views.ts';
-import { fmtDay, StateCard } from './ui.tsx';
+import { fmtDay, StateCard, windowQuery } from './ui.tsx';
 import { useApi } from './useApi.ts';
 
 type Team = MatchupView['teams'][number];
@@ -38,7 +38,7 @@ function Starters({ team }: { team: Team }) {
 }
 
 export function Matchup({ reloadKey, window }: { reloadKey: number; window: StatWindow }) {
-  const { data, error } = useApi<MatchupView | null>(`/api/matchup?window=${window}`, reloadKey);
+  const { data, error } = useApi<MatchupView | null>(`/api/matchup?${windowQuery(window)}`, reloadKey);
   if (error) return <StateCard title="Couldn't load your matchup" tone="negative">{error}</StateCard>;
   if (data === null) return <StateCard title="No data yet">Press Refresh to load your matchup from Yahoo.</StateCard>;
   if (!data) return null;
