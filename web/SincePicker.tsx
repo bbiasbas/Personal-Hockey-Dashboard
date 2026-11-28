@@ -11,19 +11,27 @@ export function SincePicker({ window, min, onApply }: { window: StatWindow; min:
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const max = addDays(easternDate(), -1);
+  // Closing from the keyboard or the popover's buttons returns focus to the segment.
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
 
-  // Esc or a click outside closes without applying.
+  // Esc or a click outside closes without applying (a click outside keeps focus where it landed).
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+    const dismiss = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent) {
+        if (e.key === 'Escape') close();
+      } else if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
+    document.addEventListener('mousedown', dismiss);
+    document.addEventListener('keydown', dismiss);
     return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
+      document.removeEventListener('mousedown', dismiss);
+      document.removeEventListener('keydown', dismiss);
     };
   }, [open]);
 
@@ -35,7 +43,7 @@ export function SincePicker({ window, min, onApply }: { window: StatWindow; min:
 
   return (
     <div className="since" ref={ref}>
-      <button role="radio" aria-checked={!!since} aria-haspopup="dialog" aria-expanded={open} className={`segment ${since ? 'selected' : ''}`} onClick={toggle}>
+      <button ref={button} role="radio" aria-checked={!!since} aria-haspopup="dialog" aria-expanded={open} className={`segment ${since ? 'selected' : ''}`} onClick={toggle}>
         {since ? `Since ${monthDay(since)}` : 'Since…'}
       </button>
       {open && (
@@ -44,8 +52,8 @@ export function SincePicker({ window, min, onApply }: { window: StatWindow; min:
           <input id="since-date" className="date-field" type="date" value={date} min={min ?? undefined} max={max} onChange={(e) => setDate(e.target.value)} autoFocus />
           <div className="caption">Through yesterday.{min && ` Earliest ${longDay(min)}.`}</div>
           <div className="popover-actions">
-            <button className="btn secondary" onClick={() => setOpen(false)}>Cancel</button>
-            <button className="btn primary" disabled={!valid} onClick={() => { onApply(`since:${date}`); setOpen(false); }}>Apply</button>
+            <button className="btn secondary" onClick={close}>Cancel</button>
+            <button className="btn primary" disabled={!valid} onClick={() => { onApply(`since:${date}`); close(); }}>Apply</button>
           </div>
         </div>
       )}
