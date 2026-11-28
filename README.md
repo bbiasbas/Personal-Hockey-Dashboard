@@ -1,6 +1,6 @@
 # Personal Fantasy Hockey Dashboard
 
-A read-only advisor for my Yahoo fantasy hockey team (H2H points, daily lineups), running on this PC.
+A read-only advisor for my Yahoo fantasy hockey team (H2H points, daily lineups), running on my PC or Mac.
 Three views: **Lineup** (who plays today), **Waivers** (best free agents for this week) and **Matchup**
 (score, games left, projected finish). Spec: [docs/spec.md](docs/spec.md).
 Design: [Figma](https://www.figma.com/design/je5SD3ZTgiAwv4CjZUQJTb).
@@ -27,6 +27,41 @@ Design: [Figma](https://www.figma.com/design/je5SD3ZTgiAwv4CjZUQJTb).
 6. Connect Yahoo: `npm run yahoo:auth`. Open the link it prints, click Agree, and paste the code back.
    (With an https redirect, paste the whole address you land on; the page itself won't load, that's fine.)
    The token is saved in `.yahoo-token.json` (git-ignored) and renews itself.
+
+## Setting up on a Mac
+
+Everything runs on macOS too. Do this in Terminal.
+
+1. Install [Node 22+](https://nodejs.org) (or `brew install node`) and
+   [Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/). Pick the **Apple Silicon**
+   download if your Mac has an M-series chip ( → About This Mac).
+2. Get the code and install:
+   ```bash
+   git clone https://github.com/bbiasbas/Personal-Hockey-Dashboard.git
+   cd Personal-Hockey-Dashboard
+   npm install
+   ```
+3. Copy your `.env` from the PC into this folder (it's git-ignored, so the clone doesn't include it).
+   Use the same Yahoo Client ID and Secret. Approval belongs to the Yahoo app, not the computer, so you
+   don't need to apply again.
+4. Start Docker Desktop, then `npm run db:up`.
+5. Run `npm run yahoo:auth` on the Mac. Signing in again is better than copying `.yahoo-token.json`,
+   because two computers renewing the same token can lock each other out.
+6. `npm run dev`, then open <http://localhost:5173> and press **Refresh**.
+
+The Mac gets its own database, so its history starts empty. The tables are created the first time
+the server starts.
+
+**No Docker?** Use Homebrew's Postgres instead and skip `npm run db:up`:
+
+```bash
+brew install postgresql@17
+brew services start postgresql@17
+"$(brew --prefix postgresql@17)/bin/psql" postgres -c "create role hockey login password 'hockey'"
+"$(brew --prefix postgresql@17)/bin/createdb" -O hockey hockey
+```
+
+The `DATABASE_URL` in `.env.example` works with this as is.
 
 ## Every day
 
