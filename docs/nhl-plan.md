@@ -43,14 +43,15 @@ The Matchup score is always Yahoo's.
 
 ## Design
 Claude updates the Figma file (header selector, Lineup home/away cell, stale-NHL-data state); approved
-before Phase 3.
+before Phase 3. ✅ Approved 2026-11-28: `Segment` + `WindowSelector` components, selector in `AppHeader`,
+review frames in the "Phase 3–4 review: NHL windows" section.
 
 ## Phases
 1. **Probe:** `npm run nhl:probe` on your PC saves sample responses from each endpoint as test fixtures and
    confirms field names and per-game rows. Go/no-go point for the stats-report approach.
 2. ✅ **Backend:** schema, fetch code, backfill command, matching, stat mapping, roster cross-check, NHL games
    played in `fpg()`. No UI changes.
-3. **Window selector** across the three views.
+3. ✅ **Window selector** across the three views, plus the stale-NHL-data badge.
 4. **Home/away display** on Lineup.
 5. **Roadmap** in spec and README (below).
 

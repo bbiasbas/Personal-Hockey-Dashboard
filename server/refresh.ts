@@ -1,6 +1,7 @@
 import { ensureDb, pool } from './db.ts';
 import { addDays, daysBetween, easternDate, fantasyPoints, NHL_TEAMS, seasonStart } from './logic.ts';
 import { fetchSchedule } from './nhl.ts';
+import { NHL_FAILED, nhlWeights } from './nhl-stats.ts';
 import { refreshNhl } from './nhl-sync.ts';
 import type { FantasySource, Period, Player, RosterEntry, StatLine } from './source.ts';
 
@@ -62,7 +63,7 @@ export async function refresh(source: FantasySource) {
     try {
       warnings.push(...(await refreshNhl(lg, [...players.values()], myRoster)));
     } catch (e) {
-      warnings.push(`NHL stats not updated: ${(e as Error).message}`);
+      warnings.push(`${NHL_FAILED}: ${(e as Error).message}`);
     }
 
     // Schedule: from a week before the last stored game day (or season start) through week end.
@@ -73,7 +74,8 @@ export async function refresh(source: FantasySource) {
     const client = await pool.connect();
     try {
       await client.query('begin');
-      await client.query('delete from league; delete from matchup; delete from rosters; delete from free_agents');
+      await client.query('delete from league; delete from matchup; delete from rosters; delete from free_agents; delete from nhl_weights');
+      for (const [stat, w] of Object.entries(nhlWeights(lg.statNames, lg.weights).weights)) await client.query('insert into nhl_weights (stat, weight) values ($1, $2)', [stat, w]);
       await client.query('insert into league (key, name, my_team_key, week, week_start, week_end) values ($1, $2, $3, $4, $5, $6)', [lg.key, lg.name, teamKey, lg.week, lg.weekStart, lg.weekEnd]);
       for (const t of lg.teams) await client.query('insert into matchup (team_key, name, points, is_mine) values ($1, $2, $3, $4)', [t.key, t.name, t.points, t.key === teamKey]);
       for (const p of players.values()) {

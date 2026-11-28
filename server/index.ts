@@ -1,12 +1,13 @@
 import express, { type Request } from 'express';
 import { ensureDb } from './db.ts';
+import { toWindow } from './nhl-stats.ts';
 import { refresh } from './refresh.ts';
 import { isConnected, NotConnectedError } from './yahoo/oauth.ts';
 import { yahooSource } from './yahoo/source.ts';
 import { lastRefresh, lineupView, matchupView, waiversView, type Status } from './views.ts';
 
 const app = express();
-const PORT = 3001;
+const PORT = Number(process.env.API_PORT) || 3001; // API_PORT lets a second checkout run alongside
 
 const route = (fn: (req: Request) => Promise<unknown>) => async (req: Request, res: express.Response) => {
   try {
@@ -35,8 +36,8 @@ app.post('/api/refresh', route(async () => {
   await running;
   return status();
 }));
-app.get('/api/lineup', route((req) => lineupView(typeof req.query.day === 'string' ? req.query.day : undefined)));
-app.get('/api/waivers', route(waiversView));
-app.get('/api/matchup', route(matchupView));
+app.get('/api/lineup', route((req) => lineupView(typeof req.query.day === 'string' ? req.query.day : undefined, toWindow(req.query.window))));
+app.get('/api/waivers', route((req) => waiversView(toWindow(req.query.window))));
+app.get('/api/matchup', route((req) => matchupView(toWindow(req.query.window))));
 
 app.listen(PORT, '127.0.0.1', () => console.log(`API on http://localhost:${PORT}`));

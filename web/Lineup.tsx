@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { BENCH_SLOTS, IR_SLOTS } from '../server/logic.ts';
+import type { StatWindow } from '../server/nhl-stats.ts';
 import type { LineupView } from '../server/views.ts';
-import { Badge, fmtDay, fmtTime, num, playerMeta, StateCard, StatusBadge } from './ui.tsx';
+import { Badge, fmtDay, fmtTime, fpgLabel, num, playerMeta, StateCard, StatusBadge } from './ui.tsx';
 import { useApi } from './useApi.ts';
 
 type Row = LineupView['players'][number];
 
-export function Lineup({ reloadKey }: { reloadKey: number }) {
+export function Lineup({ reloadKey, window }: { reloadKey: number; window: StatWindow }) {
   const [day, setDay] = useState<string>();
-  const { data, error } = useApi<LineupView | null>(`/api/lineup${day ? `?day=${day}` : ''}`, reloadKey);
+  const { data, error } = useApi<LineupView | null>(`/api/lineup?window=${window}${day ? `&day=${day}` : ''}`, reloadKey);
   if (error) return <StateCard title="Couldn't load your lineup" tone="negative">{error}</StateCard>;
   if (data === null) return <StateCard title="No data yet">Press Refresh to load your team from Yahoo.</StateCard>;
   if (!data) return null;
@@ -40,7 +41,7 @@ export function Lineup({ reloadKey }: { reloadKey: number }) {
       </div>
       <table className="table">
         <thead>
-          <tr><th className="slot">Slot</th><th>Player</th><th>Tonight</th><th className="num">L30 FP/G</th><th className="num">Season FP/G</th><th className="num">Flag</th></tr>
+          <tr><th className="slot">Slot</th><th>Player</th><th>Tonight</th><th className="num">{fpgLabel(window)}</th><th className="num">Season FP/G</th><th className="num">Flag</th></tr>
         </thead>
         {sections.filter(([, rows]) => rows.length).map(([label, rows]) => (
           <tbody key={label}>
@@ -50,7 +51,7 @@ export function Lineup({ reloadKey }: { reloadKey: number }) {
                 <td className="slot">{p.slot}</td>
                 <td><div className="name">{p.name} <StatusBadge status={p.status} /></div><div className="meta">{playerMeta(p.positions, p.team)}</div></td>
                 <td className={p.tonight ? 'secondary' : 'muted'}>{p.tonight ? `${p.tonight.home ? 'vs' : '@'} ${p.tonight.opponent} ${fmtTime(p.tonight.startUtc)}` : '—'}</td>
-                <td className="num strong">{num(p.l30)}</td>
+                <td className="num strong">{num(p.fpg)}</td>
                 <td className="num">{num(p.season)}</td>
                 <td className="num">{p.flag && <Badge tone={p.flag === 'PLAYS' ? 'positive' : 'negative'}>{p.flag}</Badge>}</td>
               </tr>

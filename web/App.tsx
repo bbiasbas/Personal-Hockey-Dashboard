@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { NHL_FAILED, type StatWindow } from '../server/nhl-stats.ts';
 import type { Status } from '../server/views.ts';
 import { Lineup } from './Lineup.tsx';
 import { Matchup } from './Matchup.tsx';
-import { StateCard } from './ui.tsx';
+import { Badge, StateCard, WINDOW_OPTIONS } from './ui.tsx';
 import { api, useApi } from './useApi.ts';
 import { Waivers } from './Waivers.tsx';
 
@@ -14,9 +15,11 @@ function ago(iso: string) {
   if (min < 1) return 'just now';
   return min < 60 ? `${min} min ago` : `${Math.round(min / 60)} h ago`;
 }
+const monthDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
 
 export function App() {
   const [tab, setTab] = useState<Tab>('Lineup');
+  const [window, setWindow] = useState<StatWindow>('l30');
   const [reload, setReload] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string>();
@@ -63,7 +66,7 @@ export function App() {
   } else if (!s.lastRefresh) {
     body = <StateCard title="No data yet" action={{ label: 'Refresh', onClick: refresh }}>Press Refresh to load your team from Yahoo.</StateCard>;
   } else {
-    body = tab === 'Lineup' ? <Lineup reloadKey={reload} /> : tab === 'Waivers' ? <Waivers reloadKey={reload} /> : <Matchup reloadKey={reload} />;
+    body = tab === 'Lineup' ? <Lineup reloadKey={reload} window={window} /> : tab === 'Waivers' ? <Waivers reloadKey={reload} window={window} /> : <Matchup reloadKey={reload} window={window} />;
   }
 
   const problem = refreshError ?? s?.lastRefresh?.error;
@@ -79,6 +82,16 @@ export function App() {
           </nav>
         </div>
         <div className="header-right">
+          <div className="segments" role="radiogroup" aria-label="Stat window">
+            {WINDOW_OPTIONS.map(([w, label]) => (
+              <button key={w} role="radio" aria-checked={w === window} className={`segment ${w === window ? 'selected' : ''}`} onClick={() => setWindow(w)}>{label}</button>
+            ))}
+          </div>
+          {s?.lastRefresh?.nhlStale && (
+            <span title={s.lastRefresh.warnings.find((w) => w.startsWith(NHL_FAILED))}>
+              <Badge tone="warning">{s.lastRefresh.nhlThrough ? `NHL STATS FROM ${monthDay(s.lastRefresh.nhlThrough)}` : 'NO NHL STATS'}</Badge>
+            </span>
+          )}
           <span className="caption">{s?.lastRefresh ? `Updated ${ago(s.lastRefresh.finishedAt)}` : 'Never updated'}</span>
           <button className={`btn ${refreshing ? 'secondary' : 'primary'}`} onClick={refresh} disabled={refreshing || !s?.yahooConnected || s?.db !== 'ok'}>
             {refreshing ? 'Refreshing…' : 'Refresh'}

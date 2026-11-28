@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gamesPlayed } from './logic.ts';
-import { column, fetchReport, matchPlayer, nhlPoints, nhlWeights, normName, parseGames, pointsGap, searchIdentities, seasonId, type Identity } from './nhl-stats.ts';
+import { column, fetchReport, matchPlayer, nhlPoints, nhlWeights, normName, parseGames, pointsGap, searchIdentities, seasonId, toWindow, windowFpg, windowGames, type Identity } from './nhl-stats.ts';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/nhl/${name}.json`, import.meta.url), 'utf8'));
 const DAY = '2026-11-27';
@@ -144,4 +144,26 @@ test('season ids and stat columns', () => {
   assert.equal(seasonId('2027-03-01'), 20262027);
   assert.equal(column('blockedShots'), 'blocked_shots');
   assert.equal(column('ppPoints'), 'pp_points');
+});
+
+test('windows: L14 is dated within this season, L10 is the last 10 games, Last season is a season id', () => {
+  assert.deepEqual(windowGames('l14', '2026-11-28'), { from: '2026-11-14', season: 20262027, limit: null });
+  assert.deepEqual(windowGames('l10', '2026-11-28'), { from: null, season: null, limit: 10 });
+  assert.deepEqual(windowGames('last', '2026-11-28'), { from: null, season: 20252026, limit: null });
+  assert.deepEqual(windowGames('last', '2027-03-01'), { from: null, season: 20252026, limit: null });
+  // Early October: L14 stays in the new season (the query filters by season id), so it never crosses seasons.
+  assert.equal(windowGames('l14', '2026-10-05').season, 20262027);
+});
+
+test('window FP/G scores NHL games with the league weights; no games is null', () => {
+  const zero = { goals: 0, assists: 0, ppPoints: 0, shPoints: 0, shots: 0, hits: 0, blockedShots: 0, wins: 0, goalsAgainst: 0, saves: 0, shutouts: 0 };
+  const { weights } = nhlWeights(STAT_NAMES, WEIGHTS);
+  assert.equal(windowFpg([{ stats: { ...zero, goals: 1 } }, { stats: { ...zero, assists: 2 } }], weights), 6);
+  assert.equal(windowFpg([], weights), null);
+});
+
+test('unknown window query values fall back to L30', () => {
+  assert.equal(toWindow('l10'), 'l10');
+  assert.equal(toWindow('bogus'), 'l30');
+  assert.equal(toWindow(undefined), 'l30');
 });

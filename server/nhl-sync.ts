@@ -4,8 +4,8 @@ import { addDays, easternDate } from './logic.ts';
 import { column, fetchReport, getJson, matchPlayer, NHL_STATS, nhlPoints, nhlWeights, parseGames, pointsGap, searchIdentities, seasonId, type Identity, type NhlGame, type NhlStat } from './nhl-stats.ts';
 import type { LeagueInfo, Player } from './source.ts';
 
-const STAT_COLS = NHL_STATS.map(column);
-const statsOf = (row: any) => Object.fromEntries(NHL_STATS.map((s) => [s, row[column(s)]])) as Record<NhlStat, number>;
+export const STAT_COLS = NHL_STATS.map(column);
+export const statsOf = (row: any) => Object.fromEntries(NHL_STATS.map((s) => [s, row[column(s)]])) as Record<NhlStat, number>;
 
 // Fetches and upserts every regular-season game between two Eastern days (idempotent).
 export async function syncNhlStats(from: string, to: string, delayMs = 0) {

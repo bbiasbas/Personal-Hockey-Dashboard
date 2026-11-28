@@ -1,6 +1,6 @@
 // NHL per-game stats (docs/nhl-plan.md): fetch, parse, stat mapping and player matching.
 // Everything except getJson is pure, so the tests run against server/fixtures/nhl/.
-import { fantasyPoints, seasonStart, toNhlTeam } from './logic.ts';
+import { addDays, fantasyPoints, seasonStart, toNhlTeam } from './logic.ts';
 
 export const SKATER_STATS = ['goals', 'assists', 'ppPoints', 'shPoints', 'shots', 'hits', 'blockedShots'] as const;
 export const GOALIE_STATS = ['wins', 'goalsAgainst', 'saves', 'shutouts'] as const;
@@ -111,6 +111,27 @@ export function nhlWeights(statNames: Record<string, string>, weights: Record<st
 
 export const nhlPoints = (games: { stats: Record<NhlStat, number> }[], weights: Record<string, number>) =>
   Math.round(games.reduce((sum, g) => sum + fantasyPoints(g.stats, weights), 0) * 100) / 100;
+
+// Stat windows (docs/nhl-plan.md). l30 is Yahoo's; the others come from stored NHL games before today.
+export const WINDOWS = ['l30', 'l14', 'l10', 'last'] as const;
+export type StatWindow = (typeof WINDOWS)[number];
+export const toWindow = (w: unknown): StatWindow => (WINDOWS.includes(w as StatWindow) ? (w as StatWindow) : 'l30');
+
+// Which NHL games a window covers: L14 is date-based within this season, L10 is the last 10 games
+// (can reach into last season), Last season is all of last season's games.
+export function windowGames(w: Exclude<StatWindow, 'l30'>, today: string) {
+  const season = seasonId(today);
+  if (w === 'l14') return { from: addDays(today, -14), season, limit: null };
+  if (w === 'l10') return { from: null, season: null, limit: 10 };
+  return { from: null, season: season - 10001, limit: null };
+}
+
+// FP/G over a window's games; null when there are none (shown as "—").
+export const windowFpg = (games: { stats: Record<NhlStat, number> }[], weights: Record<string, number>) =>
+  games.length ? nhlPoints(games, weights) / games.length : null;
+
+// Prefix of the refresh warning when the NHL stats fetch failed; the header shows NHL data as stale.
+export const NHL_FAILED = 'NHL stats not updated';
 
 // Roster cross-check: a gap over 1.0 FP and over 2% usually means a wrong match.
 export const pointsGap = (nhl: number, yahoo: number) => Math.abs(nhl - yahoo) > 1 && Math.abs(nhl - yahoo) > 0.02 * Math.abs(yahoo);

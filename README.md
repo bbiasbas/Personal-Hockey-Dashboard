@@ -53,6 +53,11 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
   `player_map`. To fix a wrong or missing match, add a manual row, which Refresh never overwrites:
   `insert into player_map values ('465.p.1234', 8478427, 'manual') on conflict (yahoo_key) do update set nhl_id = excluded.nhl_id, source = 'manual';`
 - FP/G uses real NHL games played for matched players; unmatched ones fall back to their team's games.
+- The header's window selector (L30 · L14 · L10 games · Last season) drives the FP/G column, the waiver score
+  and the Matchup projection. L30 is Yahoo's; the others score stored NHL games with the league's weights
+  (`nhl_weights`, saved on each refresh) and show "—" for unmatched players. If the last refresh couldn't
+  fetch NHL stats, an amber badge in the header shows the date of the latest NHL data.
+- `API_PORT` / `WEB_PORT` (defaults 3001 / 5173) let a second checkout's `npm run dev` run alongside.
 - `server/source.ts` is the one seam to the fantasy platform; `server/yahoo/` implements it.
   When the league moves to Saucy Sports, add a second implementation.
 - `server/logic.ts` holds the math (FP/G, games left, waiver score, projection, flags); `npm test` covers it.
