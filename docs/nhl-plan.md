@@ -73,7 +73,7 @@ Probe run on the PC; responses are in `server/fixtures/nhl/`.
 stat mapping, the windows and the season fallback.
 
 ## Roadmap (after v1)
-- Date-range picker for custom windows.
+- ✅ Date-range picker for custom windows: the Since… window ([date-range-plan.md](date-range-plan.md)).
 - Back-to-back vs rested splits.
 - Home/away-weighted games left, waiver score and projection.
 - NHL as the main stats source for every window, if v1 proves reliable.

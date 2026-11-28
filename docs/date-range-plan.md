@@ -32,12 +32,13 @@ FP/G from a date you pick through yesterday, next to the fixed windows.
   validation, the label), with `node --test` cases in `server/nhl-stats.test.ts`.
 - `base()` in `server/views.ts` takes the from-date; the window query gains no new shape (it already
   filters by a start date).
-- UI in `web/App.tsx` (selector + popover) and `fpgLabel` in `web/ui.tsx`.
+- UI: the segment and popover in `web/SincePicker.tsx`, placed in the selector in `web/App.tsx`; labels
+  (`fpgLabel`, `fpgPhrase`) and `windowQuery` in `web/ui.tsx`.
 
 ## Phases
 1. ✅ **Design:** Claude adds the Since… segment, its popover and the "Since Nov 25" state to the Figma file,
    in the "Phase 3–4 review: NHL windows" section. Approved before Phase 2. ✅ Approved 2026-11-28: frame
    "Since… · custom window"; popover headed "FP/G since" with the date field, "Through yesterday. Earliest
    Oct 7, 2025." and Cancel / Apply; `WindowSelector` now has the Since… segment.
-2. **Build:** logic + tests, server, UI. Checked in the browser on the `dev-alt` config.
-3. **Docs:** spec views, README "How it works", roadmap item ticked in nhl-plan.md, spec and README.
+2. ✅ **Build:** logic + tests, server, UI. Checked in the browser on the `dev-alt` config.
+3. ✅ **Docs:** spec views, README "How it works", roadmap item ticked in nhl-plan.md, spec and README.
