@@ -113,13 +113,25 @@ export const nhlPoints = (games: { stats: Record<NhlStat, number> }[], weights: 
   Math.round(games.reduce((sum, g) => sum + fantasyPoints(g.stats, weights), 0) * 100) / 100;
 
 // Stat windows (docs/nhl-plan.md). l30 is Yahoo's; the others come from stored NHL games before today.
+// A custom window is "since:YYYY-MM-DD" (docs/date-range-plan.md).
 export const WINDOWS = ['l30', 'l14', 'l10', 'last'] as const;
-export type StatWindow = (typeof WINDOWS)[number];
-export const toWindow = (w: unknown): StatWindow => (WINDOWS.includes(w as StatWindow) ? (w as StatWindow) : 'l30');
+export type StatWindow = (typeof WINDOWS)[number] | `since:${string}`;
+const isDay = (d: unknown): d is string => {
+  const t = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`) : null;
+  return !!t && !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d; // rejects 2026-02-30 too
+};
+// Query values -> window. "since" needs a real date before today; anything else invalid is L30.
+export function toWindow(w: unknown, from?: unknown, today?: string): StatWindow {
+  if (w === 'since') return isDay(from) && today && from < today ? `since:${from}` : 'l30';
+  return WINDOWS.includes(w as (typeof WINDOWS)[number]) ? (w as StatWindow) : 'l30';
+}
+export const sinceOf = (w: StatWindow) => (w.startsWith('since:') ? w.slice(6) : null);
 
 // Which NHL games a window covers: L14 is date-based within this season, L10 is the last 10 games
-// (can reach into last season), Last season is all of last season's games.
-export function windowGames(w: Exclude<StatWindow, 'l30'>, today: string) {
+// (can reach into last season), Last season is all of last season's games, Since is every game from the date.
+export function windowGames(w: Exclude<StatWindow, 'l30'>, today: string): { from: string | null; season: number | null; limit: number | null } {
+  const since = sinceOf(w);
+  if (since) return { from: since, season: null, limit: null };
   const season = seasonId(today);
   if (w === 'l14') return { from: addDays(today, -14), season, limit: null };
   if (w === 'l10') return { from: null, season: null, limit: 10 };

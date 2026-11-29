@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gamesPlayed } from './logic.ts';
-import { column, fetchReport, matchPlayer, nhlPoints, nhlWeights, normName, parseGames, pointsGap, searchIdentities, seasonId, seasonLabel, toWindow, venueFpg, windowFpg, windowGames, type Identity } from './nhl-stats.ts';
+import { column, fetchReport, matchPlayer, nhlPoints, nhlWeights, normName, parseGames, pointsGap, searchIdentities, seasonId, seasonLabel, sinceOf, toWindow, venueFpg, windowFpg, windowGames, type Identity } from './nhl-stats.ts';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/nhl/${name}.json`, import.meta.url), 'utf8'));
 const DAY = '2026-11-27';
@@ -181,6 +181,24 @@ test('venue FP/G uses this season at that venue, topping up to 8 games from last
   assert.deepEqual(venueFpg(old, true, today, weights), { fpg: 0, incl: '25-26' });
   assert.equal(venueFpg(homeNow, false, today, weights), null);
   assert.equal(seasonLabel(20262027), '26-27');
+});
+
+test('since window: a valid past date, else L30', () => {
+  assert.equal(toWindow('since', '2026-11-25', '2026-11-28'), 'since:2026-11-25');
+  assert.equal(toWindow('since', '2026-11-27', '2026-11-28'), 'since:2026-11-27'); // yesterday is fine
+  assert.equal(toWindow('since', '2026-11-28', '2026-11-28'), 'l30'); // today
+  assert.equal(toWindow('since', '2026-12-01', '2026-11-28'), 'l30');
+  assert.equal(toWindow('since', '2026-13-45', '2026-11-28'), 'l30');
+  assert.equal(toWindow('since', 'abc', '2026-11-28'), 'l30');
+  assert.equal(toWindow('since', undefined, '2026-11-28'), 'l30');
+  assert.equal(toWindow('l14', '2026-11-25', '2026-11-28'), 'l14'); // from ignored
+  assert.equal(sinceOf('since:2026-11-25'), '2026-11-25');
+  assert.equal(sinceOf('l14'), null);
+});
+
+test('since window covers games from the date, across seasons', () => {
+  assert.deepEqual(windowGames('since:2026-11-25', '2026-11-28'), { from: '2026-11-25', season: null, limit: null });
+  assert.deepEqual(windowGames('since:2026-03-01', '2026-11-28'), { from: '2026-03-01', season: null, limit: null });
 });
 
 test('unknown window query values fall back to L30', () => {

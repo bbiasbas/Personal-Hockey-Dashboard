@@ -3,6 +3,7 @@ import { NHL_FAILED, type StatWindow } from '../server/nhl-stats.ts';
 import type { Status } from '../server/views.ts';
 import { Lineup } from './Lineup.tsx';
 import { Matchup } from './Matchup.tsx';
+import { SincePicker } from './SincePicker.tsx';
 import { Streaming } from './Streaming.tsx';
 import { Badge, StateCard, WINDOW_OPTIONS } from './ui.tsx';
 import { api, useApi } from './useApi.ts';
@@ -88,6 +89,7 @@ export function App() {
             {WINDOW_OPTIONS.map(([w, label]) => (
               <button key={w} role="radio" aria-checked={w === window} className={`segment ${w === window ? 'selected' : ''}`} onClick={() => setWindow(w)}>{label}</button>
             ))}
+            <SincePicker window={window} min={s?.lastRefresh?.nhlFrom ?? null} onApply={setWindow} />
           </div>
           {s?.lastRefresh?.nhlStale && (
             <span title={s.lastRefresh.warnings.find((w) => w.startsWith(NHL_FAILED))}>

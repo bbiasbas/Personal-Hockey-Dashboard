@@ -45,6 +45,11 @@ h1 { font: 700 35px/39px var(--display); margin: 0; }
 .segments { display: flex; gap: 2px; padding: 2px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 999px; }
 .segment { white-space: nowrap; border: 0; border-radius: 999px; background: none; padding: 4px 12px; font-size: 13px; font-weight: 600; line-height: 17px; color: var(--text-secondary); }
 .segment.selected { background: var(--surface-raised); color: var(--text); }
+.since { position: relative; display: flex; }
+.popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; width: 248px; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
+.popover-label { font-size: 13px; font-weight: 600; line-height: 17px; color: var(--text-secondary); }
+.date-field { font: inherit; color: var(--text); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 12px; color-scheme: dark; }
+.popover-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .tabs { display: flex; gap: 4px; }
 .tab, .chip { border: 0; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 17px; }
 .tab { background: none; padding: 8px 16px; color: var(--text-secondary); }

@@ -103,10 +103,11 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
   `player_map`. To fix a wrong or missing match, add a manual row, which Refresh never overwrites:
   `insert into player_map values ('465.p.1234', 8478427, 'manual') on conflict (yahoo_key) do update set nhl_id = excluded.nhl_id, source = 'manual';`
 - FP/G uses real NHL games played for matched players; unmatched ones fall back to their team's games.
-- The header's window selector (L30 · L14 · L10 games · Last season) drives the FP/G column, the waiver score
+- The header's window selector (L30 · L14 · L10 games · Last season · Since…) drives the FP/G column, the waiver score
   and the Matchup projection. L30 is Yahoo's; the others score stored NHL games with the league's weights
   (`nhl_weights`, saved on each refresh) and show "—" for unmatched players. If the last refresh couldn't
-  fetch NHL stats, an amber badge in the header shows the date of the latest NHL data.
+  fetch NHL stats, an amber badge in the header shows the date of the latest NHL data. "Since…" opens a
+  date picker: FP/G from that date through yesterday (back to Oct 2025), sent as `?window=since&from=YYYY-MM-DD`.
 - Lineup shows each player's FP/G at tonight's venue (home or away) under the game, whatever the window:
   this season's games there, topped up to 8 with last season's latest there (labelled "incl. 25-26").
 - `API_PORT` / `WEB_PORT` (defaults 3001 / 5173) let a second checkout's `npm run dev` run alongside.
@@ -133,9 +134,8 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
 ## Later
 
 Trades and injuries/news (Yahoo already sends player status). NHL per-game stats now drive the L14 / L10 /
-Last season windows and the Lineup venue line ([plan](docs/nhl-plan.md)); next on that data:
+Last season / Since… windows and the Lineup venue line ([plan](docs/nhl-plan.md)); next on that data:
 
-- Date-range picker for custom windows.
 - Back-to-back vs rested splits.
 - Home/away-weighted games left, waiver score and projection (the venue split is display-only for now).
 - NHL as the main stats source for every window, if the NHL data proves reliable.

@@ -23,7 +23,8 @@ Independent from Saucy Sports: it never touches that repo, database, Figma file 
   (current + games left x each starter's window FP/G); starters side by side with week points.
 - Shared header: tabs, stat window selector, Refresh button, "last updated" time, and an amber badge with the
   latest NHL data date when the last Refresh couldn't fetch NHL stats.
-- **Stat window** (added 2026-11-28, docs/nhl-plan.md): L30 (default, Yahoo) · L14 · L10 games · Last season.
+- **Stat window** (added 2026-11-28, docs/nhl-plan.md): L30 (default, Yahoo) · L14 · L10 games · Last season ·
+  Since… (a picked date through yesterday; docs/date-range-plan.md).
   The NHL windows score stored NHL games with the league's weights; unmatched players show "—".
 - **Streaming Center** (added 2026-11-23, terms in CONTEXT.md): open starts per slot per day, a week plan of
   add/drop streams found by search during Refresh (kept unless a new plan is 2+ pts better), and a day view.
@@ -54,9 +55,8 @@ Independent from Saucy Sports: it never touches that repo, database, Figma file 
 
 ## Later
 - Trades; injuries/news (Yahoo player status makes this cheap).
-- NHL per-game stats (added 2026-11-28, docs/nhl-plan.md) now drive the header window selector and Lineup's
+- NHL per-game stats (added 2026-11-28, docs/nhl-plan.md) now drive the header window selector (including the Since… custom window) and Lineup's
   venue FP/G. Roadmap on that data:
-  - Date-range picker for custom windows.
   - Back-to-back vs rested splits.
   - Home/away-weighted games left, waiver score and projection.
   - NHL as the main stats source for every window, if the NHL data proves reliable.

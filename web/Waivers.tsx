@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { StatWindow } from '../server/nhl-stats.ts';
 import type { WaiverRow } from '../server/views.ts';
-import { Badge, fpgLabel, num, playerMeta, StateCard, StatusBadge } from './ui.tsx';
+import { Badge, fpgLabel, fpgPhrase, num, playerMeta, StateCard, StatusBadge, windowQuery } from './ui.tsx';
 import { useApi } from './useApi.ts';
 
 const POSITIONS = ['All', 'C', 'LW', 'RW', 'D', 'G'];
@@ -11,7 +11,7 @@ const columns = (w: StatWindow): [SortKey, string][] => [['gamesLeft', 'Games le
 export function Waivers({ reloadKey, window }: { reloadKey: number; window: StatWindow }) {
   const [pos, setPos] = useState('All');
   const [sort, setSort] = useState<SortKey>('score');
-  const { data, error } = useApi<WaiverRow[] | null>(`/api/waivers?window=${window}`, reloadKey);
+  const { data, error } = useApi<WaiverRow[] | null>(`/api/waivers?${windowQuery(window)}`, reloadKey);
   if (error) return <StateCard title="Couldn't load free agents" tone="negative">{error}</StateCard>;
   if (data === null) return <StateCard title="No data yet">Press Refresh to load free agents from Yahoo.</StateCard>;
   if (!data) return null;
@@ -22,7 +22,7 @@ export function Waivers({ reloadKey, window }: { reloadKey: number; window: Stat
       <div className="title-row">
         <div>
           <h1>Waivers</h1>
-          <div className="caption">Score = {fpgLabel(window)} × games left this week</div>
+          <div className="caption">Score = {fpgPhrase(window)} × games left this week</div>
         </div>
         <div className="chips">
           {POSITIONS.map((p) => <button key={p} className={`chip ${p === pos ? 'selected' : ''}`} onClick={() => setPos(p)}>{p}</button>)}

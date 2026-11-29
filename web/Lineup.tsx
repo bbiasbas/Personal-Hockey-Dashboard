@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BENCH_SLOTS, IR_SLOTS } from '../server/logic.ts';
 import type { StatWindow } from '../server/nhl-stats.ts';
 import type { LineupView } from '../server/views.ts';
-import { Badge, fmtDay, fmtTime, fpgLabel, num, playerMeta, StateCard, StatusBadge } from './ui.tsx';
+import { Badge, fmtDay, fmtTime, fpgLabel, num, playerMeta, StateCard, StatusBadge, windowQuery } from './ui.tsx';
 import { api, useApi } from './useApi.ts';
 
 type Row = LineupView['players'][number];
@@ -11,7 +11,7 @@ export function Lineup({ reloadKey, window }: { reloadKey: number; window: StatW
   const [day, setDay] = useState<string>();
   const [saved, setSaved] = useState(0);
   const [markError, setMarkError] = useState<string>();
-  const { data, error } = useApi<LineupView | null>(`/api/lineup?window=${window}${day ? `&day=${day}` : ''}`, reloadKey + saved); // both only go up, so any change refetches
+  const { data, error } = useApi<LineupView | null>(`/api/lineup?${windowQuery(window)}${day ? `&day=${day}` : ''}`, reloadKey + saved); // both only go up, so any change refetches
   if (error) return <StateCard title="Couldn't load your lineup" tone="negative">{error}</StateCard>;
   if (data === null) return <StateCard title="No data yet">Press Refresh to load your team from Yahoo.</StateCard>;
   if (!data) return null;

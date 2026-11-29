@@ -310,9 +310,9 @@ export async function lastRefresh() {
   const r = (await pool.query('select finished_at, error, warnings from refreshes where finished_at is not null order by id desc limit 1')).rows[0];
   if (!r) return null;
   // NHL data is stale when the last refresh couldn't fetch it; the header shows the last stored game day.
-  const nhlThrough: string | null = (await pool.query("select to_char(max(game_date), 'YYYY-MM-DD') as day from nhl_player_games")).rows[0].day;
+  const nhl = (await pool.query("select to_char(min(game_date), 'YYYY-MM-DD') as first, to_char(max(game_date), 'YYYY-MM-DD') as last from nhl_player_games")).rows[0];
   const warnings: string[] = r.warnings;
-  return { finishedAt: r.finished_at.toISOString() as string, error: r.error as string | null, warnings, nhlStale: warnings.some((w) => w.startsWith(NHL_FAILED)), nhlThrough };
+  return { finishedAt: r.finished_at.toISOString() as string, error: r.error as string | null, warnings, nhlStale: warnings.some((w) => w.startsWith(NHL_FAILED)), nhlThrough: nhl.last as string | null, nhlFrom: nhl.first as string | null };
 }
 
 export type LineupView = NonNullable<Awaited<ReturnType<typeof lineupView>>>;
