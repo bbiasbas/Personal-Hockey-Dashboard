@@ -1,4 +1,6 @@
 import express, { type Request } from 'express';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { ensureDb } from './db.ts';
 import { easternDate } from './logic.ts';
 import { toWindow } from './nhl-stats.ts';
@@ -46,5 +48,12 @@ app.put('/api/streamers/:key', express.json(), route(async (req) => {
   if (typeof req.body?.marked !== 'boolean') throw new Error('Send { "marked": true | false }');
   return setStreamerMark(String(req.params.key), req.body.marked);
 }));
+
+// The launcher serves the built web app from here; `npm run dev` uses Vite instead.
+const dist = fileURLToPath(new URL('../web/dist/', import.meta.url));
+if (existsSync(dist)) {
+  app.use(express.static(dist));
+  app.use((req, res, next) => (req.method === 'GET' && !req.path.startsWith('/api') ? res.sendFile('index.html', { root: dist }) : next()));
+}
 
 app.listen(PORT, '127.0.0.1', () => console.log(`API on http://localhost:${PORT}`));

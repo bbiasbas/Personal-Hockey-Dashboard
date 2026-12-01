@@ -76,12 +76,13 @@ The `DATABASE_URL` in `.env.example` works with this as is.
 
 ## Every day
 
-```bash
-npm run dev
-```
+Double-click **Start Hockey** (`Start Hockey.cmd` on Windows, `Start Hockey.command` on Mac; make a desktop
+shortcut or alias to it once). It offers any new commits on `main` and installs them if you say yes (only when
+you're on a clean, pushed `main`), starts Docker Desktop and the containers, builds the web app, serves it on
+<http://localhost:3000> and opens your browser. Press **Refresh**: data is only as fresh as your last Refresh.
+Close the window (or Ctrl+C) to stop; that also stops the containers. Plan: [docs/launcher-plan.md](docs/launcher-plan.md).
 
-Open <http://localhost:5173> and press **Refresh**. Data is only as fresh as your last Refresh.
-If Docker Desktop isn't running, the dashboard tells you; start it, then `npm run db:up`.
+For development, `npm run dev` instead (live reload on <http://localhost:5173>); both can run at once.
 
 ## How it works
 
@@ -123,6 +124,8 @@ If Docker Desktop isn't running, the dashboard tells you; start it, then `npm ru
 
 | Command | What it does |
 | --- | --- |
+| `npm start` | The launcher (what Start Hockey runs): update, Docker, build, serve on port 3000 |
+| `npm run build` | Build the web app to `web/dist` |
 | `npm run dev` | API + web app with live reload |
 | `npm run db:up` | Start Postgres and the goalie scraper in Docker |
 | `npm run yahoo:auth` | One-time Yahoo sign-in |
