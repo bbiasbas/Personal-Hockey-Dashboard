@@ -39,6 +39,12 @@ async function base(window: StatWindow) {
     return perGame(line.points, gamesPlayed(line.games, nhlGp.get(p.key)?.[period], () => teamGames(games, p.nhl_team, windowStart[period], addDays(today, -1)).length));
   };
   const left = (p: PlayerRow) => gamesLeft(games, p.nhl_team, today, league.week_end);
+  // Share of his team's games a player has played this season: a goalie's chance of starting an unreported game.
+  const startShare = (p: PlayerRow) => {
+    const team = teamGames(games, p.nhl_team, windowStart.season, addDays(today, -1)).length;
+    const line = stats.get(p.key)?.season;
+    return line && team ? Math.min(1, gamesPlayed(line.games, nhlGp.get(p.key)?.season, () => team) / team) : 0;
+  };
 
   // FP/G in the selected window: Yahoo's L30, or stored NHL games scored with the league's weights.
   // Unmatched players and players with no games in the window get null ("—").
@@ -58,7 +64,7 @@ async function base(window: StatWindow) {
     for (const [key, g] of byPlayer) nhlFpg.set(key, windowFpg(g, weights));
   }
   const windowFpgOf = (p: PlayerRow) => (window === 'l30' ? fpg(p, 'lastmonth') : (nhlFpg.get(p.key) ?? null));
-  return { league, games, stats, today, fpg, windowFpgOf, left, nhlWeights: weights };
+  return { league, games, stats, today, fpg, windowFpgOf, left, startShare, nhlWeights: weights };
 }
 
 const PLAYER_COLS = 'p.key, p.name, p.positions, p.nhl_team, p.status';
@@ -139,6 +145,7 @@ export async function setStreamerMark(key: string, marked: boolean) {
 
 const OUT = ['O', 'IR', 'IR-LT', 'IR-NR', 'NA', 'SUSP'];
 const COUNTED_STARTS = ['Confirmed', 'Likely'];
+const UNCONFIRMED_SHARE = 0.75; // DailyFaceoff's listed starter before it confirms: usually but not always right
 const CANDIDATES_PER_POSITION = 15;
 const norm = (s: string) => s.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
 
@@ -175,10 +182,15 @@ async function streamingBase() {
     const start = goalie ? starts.get(`${day}|${p.nhl_team}`) : undefined;
     const startStatus = !goalie ? null : !start ? 'Projected' : norm(start.goalie) === norm(p.name) ? start.status : 'Not starting';
     const shown = b.fpg(p, 'lastmonth') * oppFactor(strength.get(opp), leagueAvg, goalie);
-    // A goalie you'd add counts only with a Confirmed/Likely start. Your own goalies keep unreported starts,
-    // or the planner would see them as free to drop after DailyFaceoff's two-day window.
-    const counts = !goalie || COUNTED_STARTS.includes(startStatus!) || (startStatus === 'Projected' && roster.includes(key));
-    return { shown, counted: counts ? shown : 0, opp: `${g.home === p.nhl_team ? 'vs' : '@'} ${opp}`, startStatus };
+    // Confirmed/Likely starts count in full. Your own goalies keep unreported starts too, or the planner would see
+    // them as free to drop after DailyFaceoff's two-day window. A goalie you'd add counts at a discount: listed but
+    // unconfirmed at UNCONFIRMED_SHARE, unreported at his season share of starts.
+    const share = !goalie || COUNTED_STARTS.includes(startStatus!) ? 1
+      : startStatus === 'Not starting' ? 0
+      : roster.includes(key) ? 1
+      : startStatus === 'Unconfirmed' ? UNCONFIRMED_SHARE
+      : b.startShare(p);
+    return { shown, counted: shown * share, opp: `${g.home === p.nhl_team ? 'vs' : '@'} ${opp}`, startStatus };
   };
   const gameValue = (key: string, day: string) => projection(key, day)?.counted ?? 0;
 

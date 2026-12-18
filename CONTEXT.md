@@ -27,7 +27,7 @@ A stream of a player on waivers. It can't take effect before his clear date and 
 _Avoid_: Free-agent add (that means a player available right away)
 
 **Confirmed start / Likely start**:
-A goalie's start status from DailyFaceoff. Only these count as a goalie's open start; days without a report are projected only.
+A goalie's start status from DailyFaceoff. These count in full as a goalie's open start. For a goalie the manager would add, a start DailyFaceoff lists but hasn't confirmed counts at 75%, and a day without a report counts at his season share of his team's games.
 
 **Open start**:
 A game a player would actually start for the manager: his team plays that day and the manager has an empty active slot he is eligible for, once the current lineup is set.

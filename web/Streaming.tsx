@@ -16,8 +16,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function status(r: { claim: string | null; startStatus?: string | null; goalieStart?: string | null; inPlan?: string | null }): [string, Tone] | null {
   const start = r.startStatus ?? r.goalieStart;
   if (start === 'Confirmed' || start === 'Likely') return [`${start} start`, 'positive'];
-  if (start === 'Projected') return ['Projected, not counted', 'neutral'];
-  if (start === 'Unconfirmed') return ['Unconfirmed, not counted', 'neutral'];
+  if (start === 'Projected') return ['Projected, partly counted', 'neutral'];
+  if (start === 'Unconfirmed') return ['Unconfirmed, partly counted', 'neutral'];
   if (start === 'Not starting') return ['Not starting', 'negative'];
   if (r.claim) return [`Claim, not guaranteed · clears ${short(r.claim)}`, 'warning'];
   if (r.inPlan) return ['In plan', 'neutral'];
@@ -159,7 +159,7 @@ export function Streaming({ reloadKey }: { reloadKey: number }) {
             </tbody>
           </table>
           <div className="foot caption">
-            Goalie starts count only when DailyFaceoff marks them Confirmed or Likely{data.goaliesReported ? '' : ' (no report loaded yet)'}. Games already under way are skipped.
+            Goalie starts count in full when DailyFaceoff marks them Confirmed or Likely{data.goaliesReported ? '' : ' (no report loaded yet)'}. A free-agent goalie counts at 75% when DailyFaceoff lists him unconfirmed, and at his season share of starts when there's no report. Games already under way are skipped.
           </div>
         </section>
       </div>
