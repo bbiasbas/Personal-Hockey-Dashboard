@@ -54,7 +54,7 @@ test('fetchReport pages by rows received until total', async () => {
   assert.deepEqual(warnings, []);
   assert.deepEqual(urls.map((u) => new URL(u).searchParams.get('start')), ['0', '100', '200']);
   const q = new URL(urls[0]).searchParams;
-  assert.equal(q.get('cayenneExp'), 'gameDate>="2026-11-20" and gameDate<="2026-11-26 23:59:59" and gameTypeId=2');
+  assert.equal(q.get('cayenneExp'), 'gameDate<="2026-11-26 23:59:59" and gameDate>="2026-11-20" and gameTypeId=2');
   assert.equal(q.get('isGame'), 'true');
   assert.match(q.get('sort')!, /gameId.*playerId/);
 });

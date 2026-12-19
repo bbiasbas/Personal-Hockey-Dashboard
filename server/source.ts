@@ -28,7 +28,8 @@ export interface FantasySource {
   myTeamKey(): Promise<string>;
   league(teamKey: string): Promise<LeagueInfo>;
   roster(teamKey: string, day: string): Promise<RosterEntry[]>;
-  freeAgents(leagueKey: string, count: number): Promise<FreeAgent[]>;
+  // Best available by last month's rank; position (e.g. 'G') limits it to one position.
+  freeAgents(leagueKey: string, count: number, position?: string): Promise<FreeAgent[]>;
   // Players this team added between two Eastern dates (inclusive), one entry per add.
   adds(teamKey: string, from: string, to: string): Promise<string[]>;
   stats(leagueKey: string, playerKeys: string[], period: Period): Promise<Map<string, StatLine>>;

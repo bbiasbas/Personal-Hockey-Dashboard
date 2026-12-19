@@ -40,7 +40,8 @@ const keyOf = (r: { playerId: number; gameId: number }) => `${r.playerId}:${r.ga
 // Every per-game row of one report (skater/summary, skater/realtime, goalie/summary) between two Eastern days.
 // Pages by rows received until total; warns if the pages don't add up to total unique (player, game) rows.
 export async function fetchReport(path: string, from: string, to: string, get: Get = getJson, delayMs = 0) {
-  const exp = encodeURIComponent(`gameDate>="${from}" and gameDate<="${to} 23:59:59" and gameTypeId=2`);
+  // The API rejects clauses out of canonical order (400 CANONICAL_ORDER): <= before >=, then gameTypeId.
+  const exp = encodeURIComponent(`gameDate<="${to} 23:59:59" and gameDate>="${from}" and gameTypeId=2`);
   const rows: any[] = [];
   let total = 0;
   do {

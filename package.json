@@ -6,9 +6,11 @@
     "dev": "concurrently -n api,web -c auto \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "node --env-file=.env --watch server/index.ts",
     "dev:web": "vite",
+    "build": "vite build",
+    "start": "node launcher/run.ts",
     "db:up": "docker compose up -d",
     "yahoo:auth": "node --env-file=.env server/yahoo/login.ts",
-    "test": "node --test \"server/**/*.test.ts\"",
+    "test": "node --test \"server/**/*.test.ts\" \"launcher/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "nhl:probe": "node server/nhl-probe.ts",
     "nhl:backfill": "node --env-file=.env server/nhl-backfill.ts"

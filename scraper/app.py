@@ -24,8 +24,8 @@ def starts(day: str) -> list[dict]:
     for g in json.loads(raw)["props"]["pageProps"].get("data") or []:
         for side in ("home", "away"):
             name, status = g.get(f"{side}GoalieName"), g.get(f"{side}NewsStrengthName")
-            if name and status:
-                out.append({"team": g[f"{side}TeamAbbreviation"], "goalie": name, "status": status})
+            if name:  # before DailyFaceoff labels a start, its listed goalie is its expected starter
+                out.append({"team": g[f"{side}TeamAbbreviation"], "goalie": name, "status": status or "Unconfirmed"})
     return out
 
 

@@ -7,6 +7,7 @@ import type { FantasySource, Period, Player, RosterEntry, StatLine } from './sou
 import { savePlan } from './views.ts';
 
 const FREE_AGENTS = 100;
+const FREE_AGENT_GOALIES = 25; // skaters crowd goalies out of the top 100, so goalies get their own list
 
 // Pulls everything the dashboard shows from Yahoo + the NHL schedule, then writes it in one transaction.
 export async function refresh(source: FantasySource) {
@@ -25,7 +26,9 @@ export async function refresh(source: FantasySource) {
     const rosters: { team: string; day: string; entries: RosterEntry[] }[] = [];
     for (const day of daysBetween(lg.weekStart, lg.weekEnd)) rosters.push({ team: teamKey, day, entries: await source.roster(teamKey, day) });
     if (opponent) rosters.push({ team: opponent.key, day: rosterDay, entries: await source.roster(opponent.key, rosterDay) });
-    const freeAgents = await source.freeAgents(lg.key, FREE_AGENTS);
+    const top = await source.freeAgents(lg.key, FREE_AGENTS);
+    const goalies = (await source.freeAgents(lg.key, FREE_AGENT_GOALIES, 'G')).filter((g) => !top.some((p) => p.key === g.key));
+    const freeAgents = [...top, ...goalies];
 
     const players = new Map<string, Player>();
     for (const r of rosters) for (const e of r.entries) players.set(e.player.key, e.player);

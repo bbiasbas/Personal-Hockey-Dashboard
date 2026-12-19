@@ -76,10 +76,10 @@ export const yahooSource: FantasySource = {
     return playersOf(await yahoo(`team/${teamKey}/roster;date=${day}/players`)).map(({ player, slot }) => ({ player, slot: slot ?? 'BN' }));
   },
 
-  async freeAgents(leagueKey, count) {
+  async freeAgents(leagueKey, count, position) {
     const out: FreeAgent[] = [];
     for (let start = 0; start < count; start += BATCH) {
-      const page = playersOf(await yahoo(`league/${leagueKey}/players;status=A;sort=AR;sort_type=lastmonth;start=${start};count=${BATCH}/ownership`));
+      const page = playersOf(await yahoo(`league/${leagueKey}/players;status=A;${position ? `position=${position};` : ''}sort=AR;sort_type=lastmonth;start=${start};count=${BATCH}/ownership`));
       out.push(...page.map((p) => ({ ...p.player, waiverDate: p.waiverDate })));
       if (page.length < BATCH) break;
     }
