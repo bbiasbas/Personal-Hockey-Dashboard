@@ -54,12 +54,7 @@ Independent from Saucy Sports: it never touches that repo, database, Figma file 
 - Figma is approved before coding and stays the source of truth for screens.
 
 ## Later
-- Trades; injuries/news (Yahoo player status makes this cheap).
-- NHL per-game stats (added 2026-11-28, docs/nhl-plan.md) now drive the header window selector (including the Since… custom window) and Lineup's
-  venue FP/G. Roadmap on that data:
-  - Back-to-back vs rested splits.
-  - Home/away-weighted games left, waiver score and projection.
-  - NHL as the main stats source for every window, if the NHL data proves reliable.
+See [ROADMAP.md](../ROADMAP.md).
 
 ## Manual step
 - Register a Yahoo developer app (Fantasy Sports read) — steps to be written in the README.

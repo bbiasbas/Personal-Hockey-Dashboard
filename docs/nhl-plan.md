@@ -53,7 +53,7 @@ review frames in the "Phase 3–4 review: NHL windows" section.
    played in `fpg()`. No UI changes.
 3. ✅ **Window selector** across the three views, plus the stale-NHL-data badge.
 4. ✅ **Home/away display** on Lineup.
-5. ✅ **Roadmap** in spec and README (below).
+5. ✅ **Roadmap** in spec and README (now in [ROADMAP.md](../ROADMAP.md)).
 
 ## Phase 1 result (2026-11-28): go
 Probe run on the PC; responses are in `server/fixtures/nhl/`.
@@ -73,7 +73,4 @@ Probe run on the PC; responses are in `server/fixtures/nhl/`.
 stat mapping, the windows and the season fallback.
 
 ## Roadmap (after v1)
-- ✅ Date-range picker for custom windows: the Since… window ([date-range-plan.md](date-range-plan.md)).
-- Back-to-back vs rested splits.
-- Home/away-weighted games left, waiver score and projection.
-- NHL as the main stats source for every window, if v1 proves reliable.
+Moved to [ROADMAP.md](../ROADMAP.md).
