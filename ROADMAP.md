@@ -15,4 +15,4 @@ Built on the NHL per-game stats added in v1 ([docs/nhl-plan.md](docs/nhl-plan.md
 ## Later
 
 - [ ] Trades.
-- [ ] Injuries/news (Yahoo already sends player status, so this is cheap).
+- [ ] Expand the existing Yahoo injury/status badges into injury details and news.
